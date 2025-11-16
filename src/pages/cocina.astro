@@ -1,0 +1,281 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Cocina - Pataconos Gourmet">
+  <div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+      <div class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-patacon-600 rounded-lg flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold text-gray-900">Pataconos Gourmet</h1>
+              <p class="text-sm text-gray-500">Módulo Cocina</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
+              <p class="text-xs text-gray-500">Chef</p>
+              <p id="userName" class="text-sm font-semibold text-gray-900"></p>
+            </div>
+            <button id="logoutBtn" class="bg-gray-900 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">
+              Salir
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-6">
+      <div class="mb-6 bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-gray-900 mb-1">Órdenes Activas</h2>
+            <p class="text-sm text-gray-500">Actualización automática cada 5 segundos</p>
+          </div>
+          <button id="refreshBtn" class="bg-patacon-600 hover:bg-patacon-700 text-white font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>Actualizar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="mb-6 flex gap-3 bg-white p-4 rounded-xl border border-gray-200">
+        <button class="filter-btn active" data-estado="pendiente,en_preparacion">
+          Todas
+        </button>
+        <button class="filter-btn" data-estado="pendiente">
+          Pendientes
+        </button>
+        <button class="filter-btn" data-estado="en_preparacion">
+          En Preparación
+        </button>
+      </div>
+
+      <!-- Grid de Órdenes -->
+      <div id="ordenesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Órdenes se cargan dinámicamente -->
+      </div>
+
+      <div id="emptyState" class="hidden text-center py-16 bg-white rounded-xl border border-gray-200">
+        <svg class="w-20 h-20 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p class="text-xl font-bold text-gray-900 mb-2">¡Todo Listo!</p>
+        <p class="text-gray-500">No hay órdenes pendientes en este momento</p>
+        <p class="text-sm text-gray-400 mt-2">Las nuevas órdenes aparecerán automáticamente</p>
+      </div>
+    </main>
+  </div>
+</Layout>
+
+<style>
+  .filter-btn {
+    @apply px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors font-medium;
+  }
+  .filter-btn.active {
+    @apply bg-patacon-600 border-patacon-600 text-white;
+  }
+</style>
+
+<script>
+  let token = '';
+  let currentFilter = 'pendiente,en_preparacion';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    token = localStorage.getItem('token') || '';
+    const userStr = localStorage.getItem('user');
+    
+    if (!token || !userStr) {
+      window.location.href = '/login';
+      return;
+    }
+
+    const user = JSON.parse(userStr);
+    document.getElementById('userName')!.textContent = user.nombre;
+
+    cargarOrdenes();
+    
+    // Auto-refresh cada 5 segundos
+    setInterval(cargarOrdenes, 5000);
+
+    // Event listeners
+    document.getElementById('logoutBtn')!.addEventListener('click', logout);
+    document.getElementById('refreshBtn')!.addEventListener('click', cargarOrdenes);
+
+    // Filtros
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        (e.target as HTMLElement).classList.add('active');
+        currentFilter = (e.target as HTMLElement).dataset.estado || 'pendiente,en_preparacion';
+        cargarOrdenes();
+      });
+    });
+  });
+
+  async function cargarOrdenes() {
+    try {
+      const response = await fetch(`/api/cocina?estado=${currentFilter}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const ordenes = await response.json();
+      
+      const grid = document.getElementById('ordenesGrid')!;
+      const emptyState = document.getElementById('emptyState')!;
+
+      if (ordenes.length === 0) {
+        grid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      // Agrupar por pedido
+      const porPedido = ordenes.reduce((acc: any, orden: any) => {
+        if (!acc[orden.pedido_id]) {
+          acc[orden.pedido_id] = {
+            pedido_id: orden.pedido_id,
+            mesa_numero: orden.mesa_numero,
+            created_at: orden.created_at,
+            items: []
+          };
+        }
+        acc[orden.pedido_id].items.push(orden);
+        return acc;
+      }, {});
+
+      grid.innerHTML = Object.values(porPedido).map((pedido: any) => {
+        const tiempoTranscurrido = Math.floor((Date.now() - new Date(pedido.created_at).getTime()) / 60000);
+        const urgente = tiempoTranscurrido > 15;
+        const muyUrgente = tiempoTranscurrido > 25;
+
+        return `
+          <div class="bg-white ${
+            muyUrgente ? 'border-red-500 ring-2 ring-red-200' :
+            urgente ? 'border-orange-500 ring-2 ring-orange-200' :
+            'border-gray-200'
+          } rounded-xl p-5 border-2 shadow-sm transition-all hover:shadow-md">
+            <!-- Header de la orden -->
+            <div class="flex justify-between items-start mb-4 pb-4 border-b ${
+              muyUrgente ? 'border-red-200' : urgente ? 'border-orange-200' : 'border-gray-200'
+            }">
+              <div>
+                <h3 class="text-lg font-bold ${
+                  muyUrgente ? 'text-red-600' : urgente ? 'text-orange-600' : 'text-gray-900'
+                }">Mesa ${pedido.mesa_numero}</h3>
+                <p class="text-xs text-gray-500">#${pedido.pedido_id.substring(0, 8)}</p>
+              </div>
+              <div class="text-right">
+                <div class="bg-${
+                  muyUrgente ? 'red' :
+                  urgente ? 'orange' :
+                  'gray'
+                }-50 px-3 py-1 rounded-lg border border-${
+                  muyUrgente ? 'red' :
+                  urgente ? 'orange' :
+                  'gray'
+                }-200">
+                  <p class="text-base font-bold ${
+                    muyUrgente ? 'text-red-700' : urgente ? 'text-orange-700' : 'text-gray-700'
+                  }">
+                    ${tiempoTranscurrido} min
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Items de la orden -->
+            <div class="space-y-2">
+              ${pedido.items.map((item: any) => `
+                <div class="bg-gray-50 rounded-lg p-3 border ${
+                  item.estado === 'pendiente' ? 'border-yellow-300' : 'border-blue-300'
+                }">
+                  <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center gap-3 flex-1">
+                      <div class="bg-patacon-600 px-2 py-1 rounded-md">
+                        <span class="text-sm font-bold text-white">${item.cantidad}x</span>
+                      </div>
+                      <span class="font-semibold text-gray-900">${item.producto_nombre}</span>
+                    </div>
+                    <span class="px-2 py-1 rounded-md text-xs font-medium ${
+                      item.estado === 'pendiente' ? 'bg-yellow-50 text-yellow-700 border border-yellow-200' : 'bg-blue-50 text-blue-700 border border-blue-200'
+                    }">
+                      ${item.estado === 'pendiente' ? 'Pendiente' : 'En preparación'}
+                    </span>
+                  </div>
+                  ${item.observaciones ? `
+                    <div class="bg-orange-50 border-l-4 border-orange-400 p-2 rounded mb-2">
+                      <p class="text-xs text-orange-700 font-medium">
+                        Nota: ${item.observaciones}
+                      </p>
+                    </div>
+                  ` : ''}
+                  
+                  <div class="flex gap-2 mt-2">
+                    ${item.estado === 'pendiente' ? `
+                      <button
+                        onclick="cambiarEstado(${item.id}, 'en_preparacion')"
+                        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm"
+                      >
+                        Iniciar Preparación
+                      </button>
+                    ` : ''}
+                    ${item.estado === 'en_preparacion' ? `
+                      <button
+                        onclick="cambiarEstado(${item.id}, 'listo')"
+                        class="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm"
+                      >
+                        Marcar como Listo
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    } catch (error) {
+      console.error('Error cargando órdenes:', error);
+    }
+  }
+
+  (window as any).cambiarEstado = async (id: number, estado: string) => {
+    try {
+      const response = await fetch('/api/cocina', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ id, estado })
+      });
+
+      if (!response.ok) throw new Error('Error al actualizar');
+
+      cargarOrdenes();
+    } catch (error) {
+      console.error('Error actualizando estado:', error);
+    }
+  };
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  }
+</script>

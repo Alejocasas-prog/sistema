@@ -1,0 +1,1131 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Admin - Sistema Restaurante">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+      <div class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-patacon-600 rounded-lg flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold text-gray-900">Pataconos Gourmet</h1>
+              <p class="text-sm text-gray-500">Panel de Administración</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
+              <p class="text-xs text-gray-500">Admin</p>
+              <p id="userName" class="text-sm font-semibold text-gray-900"></p>
+            </div>
+            <button id="logoutBtn" class="bg-gray-900 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">
+              Salir
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nav Tabs -->
+    <nav class="bg-white border-b border-gray-200 sticky top-16 z-50">
+      <div class="container mx-auto px-6">
+        <div class="flex space-x-1 overflow-x-auto scrollbar-hide">
+          <button class="tab-btn active" data-tab="dashboard">
+            Dashboard
+          </button>
+          <button class="tab-btn" data-tab="ventas">
+            Ventas
+          </button>
+          <button class="tab-btn" data-tab="proveedores">
+            Proveedores
+          </button>
+          <button class="tab-btn" data-tab="facturas">
+            Facturación
+          </button>
+          <button class="tab-btn" data-tab="productos">
+            Productos
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-2">
+      
+      <!-- Dashboard Tab -->
+      <div id="tab-dashboard" class="tab-content">
+        <div class="mb-4">
+          <h2 class="text-3xl font-black text-gray-900 mb-1 flex items-center gap-2">
+            <span class="text-4xl">📊</span>
+            <span>Análisis General</span>
+          </h2>
+          <p class="text-gray-600 font-semibold">Métricas y rendimiento del restaurante</p>
+        </div>
+        
+        <!-- KPIs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-200">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-patacon-50 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-patacon-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 font-medium mb-1">Ventas Totales</p>
+            <p id="kpi-ventas" class="text-2xl font-bold text-gray-900">$0</p>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-200">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 font-medium mb-1">Total Facturas</p>
+            <p id="kpi-facturas" class="text-2xl font-bold text-gray-900">0</p>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-200">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 font-medium mb-1">Ticket Promedio</p>
+            <p id="kpi-ticket" class="text-2xl font-bold text-gray-900">$0</p>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm p-5 border border-gray-200">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 font-medium mb-1">Total Pedidos</p>
+            <p id="kpi-pedidos" class="text-2xl font-bold text-gray-900">0</p>
+          </div>
+        </div>
+
+        <!-- Top Productos -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl p-4 border-2 border-patacon-300 hover:border-patacon-500 transition-all duration-300">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">📈</span>
+                <h3 class="text-lg font-black text-gray-900">Productos Más Vendidos</h3>
+              </div>
+              <button onclick="verDetallesProductos()" class="bg-patacon-700 text-white px-2 py-1 rounded-lg hover:bg-patacon-800 transition text-xs font-bold">
+                Detalles
+              </button>
+            </div>
+            <div id="productos-top" class="space-y-2">
+              <p class="text-gray-400 text-center py-2 text-xs">Cargando...</p>
+            </div>
+          </div>
+          
+          <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl p-4 border-2 border-madera-300 hover:border-madera-500 transition-all duration-300">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">💳</span>
+                <h3 class="text-lg font-black text-gray-900">Métodos de Pago</h3>
+              </div>
+              <button onclick="verDetallesMetodosPago()" class="bg-madera-700 text-white px-2 py-1 rounded-lg hover:bg-madera-800 transition text-xs font-bold">
+                Detalles
+              </button>
+            </div>
+            <div id="metodos-pago" class="space-y-2">
+              <p class="text-gray-400 text-center py-2 text-xs">Cargando...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ventas Tab -->
+      <div id="tab-ventas" class="tab-content hidden">
+        <div class="max-w-7xl mx-auto">
+          <div class="mb-3 text-center">
+            <h2 class="text-2xl font-black text-gray-900 mb-1 flex items-center gap-2 justify-center">
+              <span class="text-3xl">💰</span>
+              <span>Análisis de Ventas</span>
+            </h2>
+            <p class="text-gray-600 text-sm">Tendencia de ventas últimos 7 días</p>
+          </div>
+          
+          <!-- Gráfico de Montaña -->
+          <div class="bg-white rounded-2xl shadow-xl p-4 mb-4 border-2 border-patacon-300">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-lg font-black text-gray-800 flex items-center gap-2">
+                <span class="text-xl">📈</span>
+                <span>Gráfico de Ventas</span>
+              </h3>
+              <button id="refreshGrafico" class="bg-gradient-to-r from-patacon-700 to-patacon-600 text-white px-3 py-1.5 rounded-lg hover:from-patacon-800 hover:to-patacon-700 transition font-bold text-xs shadow-lg flex items-center gap-1">
+                <span>🔄</span>
+                <span>Actualizar</span>
+              </button>
+            </div>
+            <div class="relative" style="height: 300px;">
+              <canvas id="ventasChart"></canvas>
+            </div>
+          </div>
+        
+        <div class="bg-gradient-to-br from-patacon-50 to-crema-100 rounded-2xl shadow-xl p-4 mb-4 border-2 border-patacon-300">
+          <h3 class="text-base font-black text-gray-800 mb-2 flex items-center gap-2">
+            <span class="text-lg">🔍</span>
+            <span>Filtrar por Período</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-black text-gray-700 mb-2 uppercase tracking-wide">Fecha Desde:</label>
+              <input type="date" id="fecha-desde" class="w-full px-3 py-2 border-2 border-patacon-300 rounded-lg focus:ring-2 focus:ring-patacon-300 focus:border-patacon-600 transition font-semibold bg-white text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-gray-700 mb-2 uppercase tracking-wide">Fecha Hasta:</label>
+              <input type="date" id="fecha-hasta" class="w-full px-3 py-2 border-2 border-patacon-300 rounded-lg focus:ring-2 focus:ring-patacon-300 focus:border-patacon-600 transition font-semibold bg-white text-sm">
+            </div>
+            <div class="flex items-end">
+              <button id="btn-analizar" class="w-full bg-gradient-to-r from-patacon-700 to-patacon-600 text-white px-4 py-2 rounded-lg hover:from-patacon-800 hover:to-patacon-700 transition font-black shadow-lg hover:shadow-xl hover:scale-105 flex items-center justify-center gap-2 text-sm">
+                <span>Analizar</span>
+                <span>🚀</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultados del Análisis -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <!-- Ventas por Día -->
+          <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl p-3 border-2 border-patacon-300">
+            <h3 class="text-sm font-black text-gray-900 mb-2 flex items-center gap-1">
+              <span class="text-base">📅</span>
+              <span>Ventas por Día</span>
+            </h3>
+            <div id="ventasPorDia" class="space-y-2 max-h-64 overflow-y-auto">
+              <p class="text-gray-500 text-center py-4 text-xs">Selecciona un período y haz clic en "Analizar"</p>
+            </div>
+          </div>
+
+          <!-- Métodos de Pago -->
+          <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl p-3 border-2 border-madera-300">
+            <h3 class="text-sm font-black text-gray-900 mb-2 flex items-center gap-1">
+              <span class="text-base">💳</span>
+              <span>Métodos de Pago</span>
+            </h3>
+            <div id="metodosPagoAnalisis" class="space-y-2">
+              <p class="text-gray-500 text-center py-4 text-xs">Selecciona un período y haz clic en "Analizar"</p>
+            </div>
+          </div>
+
+          <!-- Mesas Más Usadas -->
+          <div class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl p-3 border-2 border-patacon-300">
+            <h3 class="text-sm font-black text-gray-900 mb-2 flex items-center gap-1">
+              <span class="text-base">🪑</span>
+              <span>Mesas Más Usadas</span>
+            </h3>
+            <div id="mesasUsadas" class="space-y-2">
+              <p class="text-gray-500 text-center py-4 text-xs">Selecciona un período y haz clic en "Analizar"</p>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Proveedores Tab -->
+      <div id="tab-proveedores" class="tab-content hidden">
+        <div class="max-w-7xl mx-auto">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+              <span class="text-3xl">📦</span>
+              <span>Gestión de Proveedores</span>
+            </h2>
+            <p class="text-gray-600 text-xs mt-0.5">Administra tus proveedores y contactos</p>
+          </div>
+          <button id="nuevoProveedorBtn" class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-2 rounded-lg hover:from-purple-700 hover:to-indigo-700 transition font-bold shadow-lg hover:shadow-xl flex items-center gap-1 text-sm">
+            <span>+</span>
+            <span>Nuevo Proveedor</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4" id="proveedoresList">
+          <!-- Se carga dinámicamente -->
+        </div>
+      </div>
+
+            </div>
+
+      <!-- Facturas Tab -->
+      <div id="tab-facturas" class="tab-content hidden">
+        <div class="max-w-7xl mx-auto">
+        <div class="mb-3">
+          <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <span class="text-3xl">🧾</span>
+            <span>Facturación y Pagos</span>
+          </h2>
+          <p class="text-gray-600 text-xs mt-0.5">Historial de facturas y transacciones</p>
+        </div>
+        
+        <div class="bg-white rounded-2xl shadow-xl p-4 border-2 border-patacon-300">
+          <div class="flex gap-2 mb-3">
+            <select id="estadoFactura" class="px-3 py-1.5 border-2 border-patacon-300 rounded-lg font-semibold text-xs focus:ring-2 focus:ring-patacon-300">
+              <option value="">Todas</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="pagada">Pagadas</option>
+              <option value="cancelada">Canceladas</option>
+            </select>
+            <button id="filtrarFacturas" class="bg-gradient-to-r from-patacon-700 to-patacon-600 text-white px-4 py-1.5 rounded-lg hover:from-patacon-800 hover:to-patacon-700 transition font-bold shadow-lg text-xs">
+              Filtrar
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full">
+              <thead class="bg-gradient-to-r from-patacon-50 to-crema-100 border-b-2 border-patacon-300">
+                <tr>
+                  <th class="px-4 py-3 text-left text-xs font-black text-gray-700 uppercase tracking-wide">Número</th>
+                  <th class="px-4 py-3 text-left text-xs font-black text-gray-700 uppercase tracking-wide">Mesa</th>
+                  <th class="px-4 py-3 text-left text-xs font-black text-gray-700 uppercase tracking-wide">Total</th>
+                  <th class="px-4 py-3 text-left text-xs font-black text-gray-700 uppercase tracking-wide">Estado</th>
+                  <th class="px-4 py-3 text-left text-xs font-black text-gray-700 uppercase tracking-wide">Fecha</th>
+                  <th class="px-4 py-3 text-left text-xs font-black text-gray-700 uppercase tracking-wide">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="facturasTable">
+                <!-- Se carga dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+            </div>
+
+      <!-- Productos Tab -->
+      <div id="tab-productos" class="tab-content hidden">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">🍽️ Gestión de Productos</h2>
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <p class="text-yellow-800">⚠️ Módulo de gestión de productos en desarrollo. Por ahora puedes gestionar productos directamente en la base de datos.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal Nuevo Proveedor -->
+    <div id="proveedorModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full mx-4">
+        <h3 class="text-xl font-bold mb-4">Nuevo Proveedor</h3>
+        <form id="proveedorForm" class="space-y-4">
+          <input type="text" id="provNombre" placeholder="Nombre" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+          <input type="text" id="provContacto" placeholder="Contacto" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+          <input type="tel" id="provTelefono" placeholder="Teléfono" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+          <input type="email" id="provEmail" placeholder="Email" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+          <textarea id="provDireccion" placeholder="Dirección" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg"></textarea>
+          <div class="flex gap-4">
+            <button type="submit" class="flex-1 bg-patacon-700 text-white py-2 rounded-lg hover:bg-patacon-800 transition">
+              Guardar
+            </button>
+            <button type="button" id="cerrarProveedorModal" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .tab-btn {
+    @apply flex items-center gap-2 px-6 py-4 font-black text-gray-700 hover:text-patacon-700 hover:bg-patacon-50 transition-all duration-150 border-b-4 border-transparent relative cursor-pointer;
+  }
+  .tab-btn.active {
+    @apply text-white bg-gradient-to-r from-patacon-700 to-patacon-600 border-patacon-800 shadow-lg;
+  }
+  .tab-btn:hover:not(.active) {
+    @apply border-patacon-300;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+
+<script>
+  let token = '';
+
+  // Función para formatear valores en pesos colombianos
+  function formatearPesos(valor: number): string {
+    return new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(valor);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    token = localStorage.getItem('token') || '';
+    const userStr = localStorage.getItem('user');
+    
+    if (!token || !userStr) {
+      window.location.href = '/login';
+      return;
+    }
+
+    const user = JSON.parse(userStr);
+    document.getElementById('userName')!.textContent = user.nombre;
+
+    // Cargar datos iniciales
+    cargarDashboard();
+    cargarProveedores();
+    cargarFacturas();
+
+    // Event listeners
+    document.getElementById('logoutBtn')!.addEventListener('click', logout);
+
+    // Tabs - Mejorado para capturar el clic correctamente
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const tab = this.getAttribute('data-tab');
+        if (tab) {
+          cambiarTab(tab);
+        }
+      });
+    });
+
+    // Filtros
+    document.getElementById('btn-analizar')!.addEventListener('click', cargarAnalisisVentas);
+    document.getElementById('filtrarFacturas')!.addEventListener('click', cargarFacturas);
+
+    // Proveedores
+    document.getElementById('nuevoProveedorBtn')!.addEventListener('click', () => {
+      document.getElementById('proveedorModal')!.classList.remove('hidden');
+    });
+    document.getElementById('cerrarProveedorModal')!.addEventListener('click', () => {
+      document.getElementById('proveedorModal')!.classList.add('hidden');
+    });
+    document.getElementById('proveedorForm')!.addEventListener('submit', guardarProveedor);
+  });
+
+  function cambiarTab(tab: string) {
+    // Remover active de todos los botones
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    
+    // Ocultar todos los contenidos
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+    
+    // Activar el botón seleccionado
+    const tabBtn = document.querySelector(`[data-tab="${tab}"]`);
+    if (tabBtn) {
+      tabBtn.classList.add('active');
+    }
+    
+    // Mostrar el contenido seleccionado
+    const tabContent = document.getElementById(`tab-${tab}`);
+    if (tabContent) {
+      tabContent.classList.remove('hidden');
+    }
+
+    // Scroll suave hacia arriba
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Cargar datos específicos del tab
+    switch(tab) {
+      case 'ventas':
+        cargarGraficoVentas();
+        break;
+      case 'proveedores':
+        cargarProveedores();
+        break;
+      case 'facturas':
+        cargarFacturas();
+        break;
+    }
+  }
+
+  async function cargarDashboard() {
+    try {
+      const response = await fetch('/api/analisis', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await response.json();
+      
+      if (!data || data.length === 0) {
+        console.log('No hay datos en el dashboard');
+        return;
+      }
+
+      const dashboard = data[0];
+
+      // KPIs
+      document.getElementById('kpi-ventas')!.textContent = formatearPesos(parseFloat(dashboard.ventas?.ventas_totales || 0));
+      document.getElementById('kpi-facturas')!.textContent = dashboard.ventas?.total_facturas || 0;
+      document.getElementById('kpi-ticket')!.textContent = formatearPesos(parseFloat(dashboard.ventas?.ticket_promedio || 0));
+      document.getElementById('kpi-pedidos')!.textContent = dashboard.pedidos?.total_pedidos || 0;
+
+      console.log('Dashboard data:', dashboard);
+      console.log('Top productos:', dashboard.top_productos);
+
+      // Productos más vendidos
+      const topProductos = document.getElementById('productos-top')!;
+      if (dashboard.top_productos && dashboard.top_productos.length > 0) {
+        topProductos.innerHTML = dashboard.top_productos.map((prod: any, i: number) => `
+          <div class="flex items-center justify-between p-2 bg-gradient-to-br from-patacon-50 to-crema-100 rounded-lg border border-patacon-300 hover:shadow-md transition-all">
+            <div class="flex items-center gap-2">
+              <div class="bg-gradient-to-br from-patacon-600 to-patacon-700 text-white font-black text-sm w-7 h-7 rounded-lg flex items-center justify-center shadow">
+                ${i + 1}
+              </div>
+              <span class="font-bold text-gray-900 text-sm">${prod.nombre}</span>
+            </div>
+            <span class="text-patacon-700 font-black text-sm">${prod.cantidad} <span class="text-xs">und</span></span>
+          </div>
+        `).join('');
+      } else {
+        topProductos.innerHTML = '<p class="text-gray-500 text-center py-2 text-xs">📊 No hay ventas registradas aún</p>';
+      }
+
+      // Métodos de pago
+      const metodosPago = document.getElementById('metodos-pago')!;
+      try {
+        const metodoResponse = await fetch('/api/analisis?tipo=metodos_pago', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const metodos = await metodoResponse.json();
+        
+        if (metodos && metodos.length > 0) {
+          metodosPago.innerHTML = metodos.map((m: any) => {
+            const iconos: any = {
+              'efectivo': '💵',
+              'tarjeta_debito': '💳',
+              'tarjeta_credito': '💳',
+              'transferencia': '🏦'
+            };
+            return `
+              <div class="flex items-center gap-2 p-2 bg-gradient-to-br from-madera-50 to-crema-100 rounded-lg border border-madera-300 hover:shadow-md transition-all">
+                <div class="text-2xl">${iconos[m.metodo_pago] || '💰'}</div>
+                <div class="flex-1">
+                  <p class="font-bold text-gray-900 capitalize text-sm">${m.metodo_pago.replace('_', ' ')}</p>
+                  <p class="text-xs text-gray-600">${m.transacciones} transacciones</p>
+                </div>
+                <p class="text-base font-black text-madera-700">${formatearPesos(parseFloat(m.total))}</p>
+              </div>
+            `;
+          }).join('');
+        } else {
+          metodosPago.innerHTML = '<p class="text-gray-500 text-center py-2 text-xs">💳 No hay pagos registrados aún</p>';
+        }
+      } catch (error) {
+        console.error('Error cargando métodos de pago:', error);
+        metodosPago.innerHTML = '<p class="text-gray-500 text-center py-4">💳 No hay pagos registrados aún</p>';
+      }
+
+    } catch (error) {
+      console.error('Error cargando dashboard:', error);
+    }
+  }
+
+  async function cargarAnalisisVentas() {
+    try {
+      const desde = (document.getElementById('fecha-desde') as HTMLInputElement).value;
+      const hasta = (document.getElementById('fecha-hasta') as HTMLInputElement).value;
+
+      if (!desde || !hasta) {
+        alert('⚠️ Por favor selecciona ambas fechas');
+        return;
+      }
+
+      const params = new URLSearchParams();
+      params.append('desde', desde);
+      params.append('hasta', hasta);
+
+      // Ventas por día
+      const ventasDia = await fetch(`/api/analisis?tipo=ventas_por_dia&${params}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      }).then(r => r.json());
+
+      document.getElementById('ventasPorDia')!.innerHTML = ventasDia && ventasDia.length > 0 ? ventasDia.map((v: any) => `
+        <div class="flex justify-between items-center p-4 bg-gradient-to-br from-patacon-50 to-crema-100 rounded-xl border border-patacon-300">
+          <span class="text-sm font-bold text-gray-700">${new Date(v.fecha).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+          <div class="text-right">
+            <p class="font-black text-patacon-700 text-lg">${formatearPesos(parseFloat(v.ventas))}</p>
+            <p class="text-xs text-gray-600 font-medium">${v.total_facturas} facturas</p>
+          </div>
+        </div>
+      `).join('') : '<p class="text-gray-500 text-center py-4">📊 No hay ventas en este período</p>';
+
+      // Métodos de pago
+      const metodos = await fetch(`/api/analisis?tipo=metodos_pago&${params}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      }).then(r => r.json());
+
+      const iconosPago: any = {
+        'efectivo': '💵',
+        'tarjeta_debito': '💳',
+        'tarjeta_credito': '💳',
+        'transferencia': '🏦'
+      };
+
+      document.getElementById('metodosPagoAnalisis')!.innerHTML = metodos && metodos.length > 0 ? metodos.map((m: any) => `
+        <div class="flex justify-between items-center p-4 bg-gradient-to-br from-madera-50 to-crema-100 rounded-xl border border-madera-300">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${iconosPago[m.metodo_pago] || '💰'}</span>
+            <div>
+              <p class="font-bold capitalize text-gray-900">${m.metodo_pago.replace('_', ' ')}</p>
+              <p class="text-xs text-gray-600 font-medium">${m.transacciones} transacciones</p>
+            </div>
+          </div>
+          <p class="text-lg font-black text-madera-700">${formatearPesos(parseFloat(m.total))}</p>
+        </div>
+      `).join('') : '<p class="text-gray-500 text-center py-4">💳 No hay pagos en este período</p>';
+
+      // Mesas más usadas
+      const mesas = await fetch(`/api/analisis?tipo=mesas_mas_usadas&${params}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      }).then(r => r.json());
+
+      document.getElementById('mesasUsadas')!.innerHTML = mesas && mesas.length > 0 ? mesas.map((m: any) => `
+        <div class="bg-gradient-to-br from-patacon-50 to-crema-100 rounded-xl p-4 border-2 border-patacon-300">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-2xl">🪑</span>
+            <h4 class="font-black text-lg text-gray-900">Mesa #${m.numero}</h4>
+          </div>
+          <p class="text-sm text-gray-600 font-medium mb-3">📍 ${m.ubicacion || 'Sin ubicación'}</p>
+          <div class="flex justify-between items-center pt-2 border-t-2 border-patacon-200">
+            <span class="text-sm font-medium text-gray-700">📋 ${m.total_pedidos} pedidos</span>
+            <span class="text-lg font-black text-patacon-700">${formatearPesos(parseFloat(m.ventas_totales))}</span>
+          </div>
+        </div>
+      `).join('') : '<p class="text-gray-500 text-center py-4">🪑 No hay datos de mesas en este período</p>';
+
+    } catch (error) {
+      console.error('Error cargando análisis:', error);
+      alert('❌ Error al cargar análisis');
+    }
+  }
+
+  async function cargarProveedores() {
+    try {
+      const response = await fetch('/api/proveedores', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Error al cargar proveedores');
+      }
+
+      const proveedores = await response.json();
+
+      const container = document.getElementById('proveedoresList')!;
+      
+      if (proveedores && proveedores.length > 0) {
+        container.innerHTML = proveedores.map((p: any) => `
+          <div class="bg-white rounded-2xl shadow-xl p-6 border-2 border-patacon-300 hover:border-patacon-500 transition-all hover:shadow-2xl">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-3xl">📦</span>
+              <h3 class="font-black text-xl text-gray-900">${p.nombre}</h3>
+            </div>
+            ${p.contacto ? `<p class="text-sm text-gray-700 mb-1 font-medium">👤 <span class="font-bold">${p.contacto}</span></p>` : ''}
+            ${p.telefono ? `<p class="text-sm text-gray-700 mb-1 font-medium">📞 <span class="font-bold">${p.telefono}</span></p>` : ''}
+            ${p.email ? `<p class="text-sm text-gray-700 mb-1 font-medium">✉️ <span class="font-bold">${p.email}</span></p>` : ''}
+            ${p.direccion ? `<p class="text-xs text-gray-600 mt-3 pt-3 border-t border-gray-200">📍 ${p.direccion}</p>` : ''}
+          </div>
+        `).join('');
+      } else {
+        container.innerHTML = '<div class="col-span-full text-center py-12 bg-crema-100 rounded-2xl border-2 border-patacon-300"><p class="text-gray-600 font-medium text-lg mb-2">📦 No hay proveedores registrados</p><p class="text-gray-500 text-sm">Haz clic en "+ Nuevo Proveedor" para agregar uno</p></div>';
+      }
+
+    } catch (error) {
+      console.error('Error cargando proveedores:', error);
+      document.getElementById('proveedoresList')!.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-red-600">❌ Error al cargar proveedores</p></div>';
+    }
+  }
+
+  async function guardarProveedor(e: Event) {
+    e.preventDefault();
+
+    const data = {
+      nombre: (document.getElementById('provNombre') as HTMLInputElement).value,
+      contacto: (document.getElementById('provContacto') as HTMLInputElement).value,
+      telefono: (document.getElementById('provTelefono') as HTMLInputElement).value,
+      email: (document.getElementById('provEmail') as HTMLInputElement).value,
+      direccion: (document.getElementById('provDireccion') as HTMLTextAreaElement).value
+    };
+
+    try {
+      const response = await fetch('/api/proveedores', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!response.ok) throw new Error('Error al guardar');
+
+      alert('✅ Proveedor guardado exitosamente');
+      document.getElementById('proveedorModal')!.classList.add('hidden');
+      (document.getElementById('proveedorForm') as HTMLFormElement).reset();
+      cargarProveedores();
+
+    } catch (error) {
+      alert('❌ Error al guardar proveedor');
+      console.error(error);
+    }
+  }
+
+  async function cargarFacturas() {
+    try {
+      const estado = (document.getElementById('estadoFactura') as HTMLSelectElement).value;
+      const url = estado ? `/api/facturas?estado=${estado}` : '/api/facturas';
+      
+      const response = await fetch(url, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al cargar facturas');
+      }
+
+      const facturas = await response.json();
+
+      const tbody = document.getElementById('facturasTable')!;
+      
+      if (facturas && facturas.length > 0) {
+        tbody.innerHTML = facturas.map((f: any) => `
+          <tr class="border-b hover:bg-crema-100 transition-all">
+            <td class="px-4 py-4 text-sm font-bold text-gray-900">${f.numero_factura}</td>
+            <td class="px-4 py-4 text-sm font-medium text-gray-700">Mesa #${f.mesa_numero || 'N/A'}</td>
+            <td class="px-4 py-4 text-sm font-black text-patacon-700">${formatearPesos(parseFloat(f.total))}</td>
+            <td class="px-4 py-4">
+              <span class="px-3 py-1 text-xs font-bold rounded-full ${
+                f.estado === 'pagada' ? 'bg-green-100 text-green-700 border border-green-300' :
+                f.estado === 'pendiente' ? 'bg-yellow-100 text-yellow-700 border border-yellow-300' :
+                'bg-red-100 text-red-700 border border-red-300'
+              }">
+                ${f.estado === 'pagada' ? '✅' : f.estado === 'pendiente' ? '⏳' : '❌'} ${f.estado}
+              </span>
+          </td>
+            <td class="px-4 py-4 text-sm font-medium text-gray-700">${new Date(f.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+            <td class="px-4 py-4">
+              <button onclick="verDetallesFactura('${f.id}', '${f.numero_factura}')" class="text-patacon-700 hover:text-patacon-800 text-sm font-bold hover:scale-110 transition-transform">
+                👁️ Ver detalles
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-12"><div class="bg-crema-100 rounded-xl p-6 border-2 border-patacon-300"><p class="text-gray-600 font-medium text-lg mb-2">🧾 No hay facturas</p><p class="text-gray-500 text-sm">Las facturas aparecerán cuando finalices pedidos desde el módulo mesero</p></div></td></tr>';
+      }
+
+    } catch (error) {
+      console.error('Error cargando facturas:', error);
+      document.getElementById('facturasTable')!.innerHTML = '<tr><td colspan="6" class="text-center py-8"><p class="text-red-600 font-medium">❌ Error al cargar facturas</p></td></tr>';
+    }
+  }
+
+  (window as any).verDetallesFactura = async (factura_id: string, numero_factura: string) => {
+    try {
+      // Obtener detalles de la factura
+      const response = await fetch(`/api/facturas/${factura_id}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al obtener detalles');
+      }
+
+      const factura = await response.json();
+
+      // Crear modal con los detalles
+      const modalContent = `
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" onclick="this.remove()">
+          <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="bg-gradient-to-r from-patacon-700 to-patacon-600 text-white p-6 rounded-t-3xl">
+              <div class="flex justify-between items-center">
+                <div>
+                  <h3 class="text-2xl font-black">Factura: ${numero_factura}</h3>
+                  <p class="text-patacon-100 text-sm font-medium">Mesa #${factura.mesa_numero || 'N/A'}</p>
+                </div>
+                <button onclick="this.closest('.fixed').remove()" class="text-white hover:bg-white/20 rounded-xl p-2 transition-all">
+                  <span class="text-3xl">✕</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-6">
+              <!-- Información General -->
+              <div class="grid grid-cols-2 gap-4">
+                <div class="bg-patacon-50 p-4 rounded-xl border-2 border-patacon-300">
+                  <p class="text-xs text-patacon-700 font-bold mb-1">ESTADO</p>
+                  <p class="text-lg font-black text-patacon-900 capitalize">${factura.estado}</p>
+                </div>
+                <div class="bg-madera-50 p-4 rounded-xl border-2 border-madera-300">
+                  <p class="text-xs text-madera-700 font-bold mb-1">FECHA</p>
+                  <p class="text-lg font-black text-madera-900">${new Date(factura.created_at).toLocaleDateString('es-ES')}</p>
+                </div>
+              </div>
+
+              <!-- Items del Pedido -->
+              <div>
+                <h4 class="text-lg font-black text-gray-900 mb-3 flex items-center gap-2">
+                  <span>🍽️</span>
+                  <span>Productos</span>
+                </h4>
+                <div class="space-y-2">
+                  ${factura.items ? factura.items.map((item: any) => `
+                    <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl">
+                      <div>
+                        <p class="font-bold text-gray-900">${item.cantidad}x ${item.producto_nombre}</p>
+                        <p class="text-sm text-gray-600">$${parseFloat(item.precio_unitario).toFixed(2)} c/u</p>
+                      </div>
+                      <p class="font-black text-gray-900">$${parseFloat(item.subtotal).toFixed(2)}</p>
+                    </div>
+                  `).join('') : '<p class="text-gray-500">No hay items</p>'}
+                </div>
+              </div>
+
+              <!-- Totales -->
+              <div class="bg-gradient-to-br from-patacon-50 to-crema-100 p-6 rounded-2xl border-2 border-patacon-300">
+                <div class="space-y-2">
+                  <div class="flex justify-between text-gray-700">
+                    <span class="font-medium">Subtotal:</span>
+                    <span class="font-bold">$${parseFloat(factura.subtotal).toFixed(2)}</span>
+                  </div>
+                  <div class="flex justify-between text-gray-700">
+                    <span class="font-medium">Impuestos (16%):</span>
+                    <span class="font-bold">$${parseFloat(factura.impuestos).toFixed(2)}</span>
+                  </div>
+                  ${factura.descuento > 0 ? `
+                    <div class="flex justify-between text-green-600">
+                      <span class="font-medium">Descuento:</span>
+                      <span class="font-bold">-$${parseFloat(factura.descuento).toFixed(2)}</span>
+                    </div>
+                  ` : ''}
+                  <div class="border-t-2 border-patacon-400 pt-2 mt-2">
+                    <div class="flex justify-between items-center">
+                      <span class="text-xl font-black text-gray-900">TOTAL:</span>
+                      <span class="text-3xl font-black text-patacon-700">$${parseFloat(factura.total).toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pagos -->
+              ${factura.pagos && factura.pagos.length > 0 ? `
+                <div>
+                  <h4 class="text-lg font-black text-gray-900 mb-3 flex items-center gap-2">
+                    <span>💳</span>
+                    <span>Pagos Registrados</span>
+                  </h4>
+                  <div class="space-y-2">
+                    ${factura.pagos.map((pago: any) => `
+                      <div class="flex justify-between items-center bg-green-50 p-3 rounded-xl border border-green-200">
+                        <div>
+                          <p class="font-bold text-green-900 capitalize">${pago.metodo_pago.replace('_', ' ')}</p>
+                          <p class="text-sm text-green-700">${new Date(pago.created_at).toLocaleString('es-ES')}</p>
+                        </div>
+                        <p class="font-black text-green-600">$${parseFloat(pago.monto).toFixed(2)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="p-6 bg-gray-50 rounded-b-3xl">
+              <button onclick="this.closest('.fixed').remove()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold py-3 rounded-xl hover:from-purple-700 hover:to-indigo-700 transition-all">
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.insertAdjacentHTML('beforeend', modalContent);
+
+    } catch (error) {
+      console.error('Error obteniendo detalles:', error);
+      alert('❌ Error al cargar detalles de la factura');
+    }
+  };
+
+  // Modal de detalles de productos más vendidos
+  window.verDetallesProductos = async function() {
+    try {
+      const response = await fetch('/api/analisis?tipo=productos_mas_vendidos', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const productos = await response.json();
+
+      const modalContent = `
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4" onclick="this.remove()">
+          <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden" onclick="event.stopPropagation()">
+            <div class="bg-gradient-to-r from-patacon-700 to-patacon-600 p-6">
+              <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                <span class="text-3xl">📈</span>
+                <span>Productos Más Vendidos</span>
+              </h2>
+              <p class="text-patacon-100 text-sm mt-1">Ranking completo de productos</p>
+            </div>
+
+            <div class="p-6 max-h-[60vh] overflow-y-auto">
+              ${productos && productos.length > 0 ? productos.map((prod: any, i: number) => `
+                <div class="flex items-center justify-between p-4 bg-gradient-to-br from-patacon-50 to-crema-100 rounded-xl border-2 border-patacon-300 hover:shadow-lg transition-all mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-patacon-600 to-patacon-700 text-white font-black text-lg w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
+                      ${i + 1}
+                    </div>
+                    <div>
+                      <span class="font-bold text-gray-900 block">${prod.nombre}</span>
+                      <span class="text-xs text-gray-600">$${parseFloat(prod.precio || 0).toFixed(2)}</span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-patacon-700 font-black text-xl block">${prod.cantidad_vendida || prod.cantidad || 0}</span>
+                    <span class="text-xs text-gray-600">unidades</span>
+                    <p class="text-xs text-green-600 font-bold mt-1">$${parseFloat(prod.total_ventas || 0).toFixed(2)}</p>
+                  </div>
+                </div>
+              `).join('') : '<p class="text-gray-500 text-center py-8">No hay productos vendidos aún</p>'}
+            </div>
+
+            <div class="p-6 bg-gray-50 rounded-b-3xl">
+              <button onclick="this.closest('.fixed').remove()" class="w-full bg-gradient-to-r from-patacon-700 to-patacon-600 text-white font-bold py-3 rounded-xl hover:from-patacon-800 hover:to-patacon-700 transition-all">
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.insertAdjacentHTML('beforeend', modalContent);
+    } catch (error) {
+      console.error('Error obteniendo productos:', error);
+      alert('❌ Error al cargar detalles de productos');
+    }
+  };
+
+  // Modal de detalles de métodos de pago
+  window.verDetallesMetodosPago = async function() {
+    try {
+      const response = await fetch('/api/analisis?tipo=metodos_pago', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const metodos = await response.json();
+
+      const iconos: any = {
+        'efectivo': '💵',
+        'tarjeta_debito': '💳',
+        'tarjeta_credito': '💳',
+        'transferencia': '🏦'
+      };
+
+      const colores: any = {
+        'efectivo': 'from-patacon-600 to-patacon-700',
+        'tarjeta_debito': 'from-madera-500 to-madera-600',
+        'tarjeta_credito': 'from-patacon-700 to-patacon-800',
+        'transferencia': 'from-madera-600 to-madera-700'
+      };
+
+      const modalContent = `
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4" onclick="this.remove()">
+          <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden" onclick="event.stopPropagation()">
+            <div class="bg-gradient-to-r from-madera-700 to-madera-600 p-6">
+              <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                <span class="text-3xl">💳</span>
+                <span>Métodos de Pago</span>
+              </h2>
+              <p class="text-madera-100 text-sm mt-1">Desglose detallado de transacciones</p>
+            </div>
+
+            <div class="p-6 max-h-[60vh] overflow-y-auto">
+              ${metodos && metodos.length > 0 ? metodos.map((m: any) => `
+                <div class="bg-gradient-to-br ${colores[m.metodo_pago] || 'from-gray-500 to-gray-600'} rounded-2xl p-5 text-white mb-4 shadow-xl hover:scale-105 transition-all">
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                      <div class="text-4xl">${iconos[m.metodo_pago] || '💰'}</div>
+                      <div>
+                        <p class="font-black text-xl capitalize">${m.metodo_pago.replace('_', ' ')}</p>
+                        <p class="text-xs opacity-90">${m.transacciones} transacciones</p>
+                      </div>
+                    </div>
+                    <p class="text-3xl font-black">$${parseFloat(m.total).toFixed(2)}</p>
+                  </div>
+                  <div class="bg-white/20 backdrop-blur-lg rounded-lg p-3 mt-3">
+                    <div class="flex justify-between text-sm">
+                      <span>Promedio por transacción:</span>
+                      <span class="font-bold">$${(parseFloat(m.total) / m.transacciones).toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('') : '<p class="text-gray-500 text-center py-8">No hay pagos registrados aún</p>'}
+            </div>
+
+            <div class="p-6 bg-gray-50 rounded-b-3xl">
+              <button onclick="this.closest('.fixed').remove()" class="w-full bg-gradient-to-r from-madera-700 to-madera-600 text-white font-bold py-3 rounded-xl hover:from-madera-800 hover:to-madera-700 transition-all">
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.insertAdjacentHTML('beforeend', modalContent);
+    } catch (error) {
+      console.error('Error obteniendo métodos de pago:', error);
+      alert('❌ Error al cargar detalles de métodos de pago');
+    }
+  };
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  }
+
+  // Variables globales para el gráfico
+  let ventasChart: any = null;
+
+  // Cargar gráfico de ventas
+  async function cargarGraficoVentas() {
+    try {
+      const response = await fetch('/api/ventas-grafico', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await response.json();
+
+      const ctx = document.getElementById('ventasChart') as HTMLCanvasElement;
+      
+      // Destruir gráfico anterior si existe
+      if (ventasChart) {
+        ventasChart.destroy();
+      }
+
+      // Preparar datos
+      const fechas = data.map((d: any) => {
+        const fecha = new Date(d.fecha);
+        return fecha.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+      });
+      const ventas = data.map((d: any) => parseFloat(d.total_ventas));
+
+      // Crear gráfico de montaña (área)
+      ventasChart = new (window as any).Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: fechas,
+          datasets: [{
+            label: 'Ventas ($)',
+            data: ventas,
+            fill: true,
+            backgroundColor: 'rgba(147, 51, 234, 0.2)', // purple-600 with opacity
+            borderColor: 'rgb(147, 51, 234)', // purple-600
+            borderWidth: 3,
+            tension: 0.4,
+            pointBackgroundColor: 'rgb(147, 51, 234)',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                font: {
+                  size: 14,
+                  weight: 'bold'
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleFont: {
+                size: 16,
+                weight: 'bold'
+              },
+              bodyFont: {
+                size: 14
+              },
+              padding: 12,
+              cornerRadius: 8,
+              callbacks: {
+                label: function(context: any) {
+                  return ' $' + context.parsed.y.toFixed(2);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value: any) {
+                  return '$' + value.toFixed(0);
+                },
+                font: {
+                  size: 12,
+                  weight: 'bold'
+                }
+              },
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              ticks: {
+                font: {
+                  size: 12,
+                  weight: 'bold'
+                }
+              },
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+
+    } catch (error) {
+      console.error('Error cargando gráfico:', error);
+      const ctx = document.getElementById('ventasChart') as HTMLCanvasElement;
+      if (ctx) {
+        const ctxContext = ctx.getContext('2d');
+        if (ctxContext) {
+          ctxContext.font = '16px Arial';
+          ctxContext.fillStyle = '#666';
+          ctxContext.textAlign = 'center';
+          ctxContext.fillText('No hay datos suficientes para mostrar', ctx.width / 2, ctx.height / 2);
+        }
+      }
+    }
+  }
+
+  // Agregar event listener para el botón de refresh
+  window.addEventListener('DOMContentLoaded', () => {
+    const refreshBtn = document.getElementById('refreshGrafico');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', cargarGraficoVentas);
+    }
+  });
+</script>

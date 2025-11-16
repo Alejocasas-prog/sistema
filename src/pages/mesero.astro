@@ -1,0 +1,711 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Mesero - Pataconos Gourmet">
+  <div class="min-h-screen bg-white">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+      <div class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-patacon-600 rounded-lg flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold text-gray-900">Pataconos Gourmet</h1>
+              <p class="text-sm text-gray-500">Módulo Mesero</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              <button id="notificationsBtn" class="relative p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                </svg>
+                <span id="notificationBadge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+              </button>
+            </div>
+            <div class="bg-gray-50 px-4 py-2 rounded-lg border border-gray-200">
+              <p class="text-xs text-gray-500">Usuario</p>
+              <p id="userName" class="text-sm font-semibold text-gray-900"></p>
+            </div>
+            <button id="logoutBtn" class="bg-gray-900 text-white font-medium px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">
+              Salir
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Columna Izquierda: Mesas, Menú y Pedidos Activos -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Sección de Mesas -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="mb-6">
+              <h2 class="text-lg font-bold text-gray-900 mb-1">Mesas Disponibles</h2>
+              <p class="text-sm text-gray-500">Selecciona una mesa para comenzar</p>
+            </div>
+            <div id="mesasGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <!-- Mesas se cargan dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Menú -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h2 class="text-lg font-bold text-gray-900 mb-1">Menú del Día</h2>
+                <p class="text-sm text-gray-500">Selecciona los platillos</p>
+              </div>
+              <select id="categoriaFilter" class="px-4 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 bg-white focus:ring-2 focus:ring-patacon-500 focus:border-patacon-500 transition-all">
+                <option value="">Todas las categorías</option>
+              </select>
+            </div>
+            <div id="productosGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Productos se cargan dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Pedidos Activos -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="mb-6">
+              <h2 class="text-lg font-bold text-gray-900 mb-1">Pedidos Activos</h2>
+              <p class="text-sm text-gray-500">Finaliza pedidos y libera mesas</p>
+            </div>
+            <div id="pedidosActivos" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Pedidos activos se cargan dinámicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Carrito STICKY que sigue el scroll -->
+        <div class="lg:col-span-1">
+          <div class="sticky top-24 h-fit">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 max-h-[calc(100vh-8rem)] overflow-hidden flex flex-col">
+                <div class="mb-6">
+                  <h2 class="text-lg font-bold text-gray-900 mb-1">Pedido Actual</h2>
+                  <p class="text-sm text-gray-500">Carrito de compras</p>
+                </div>
+                
+                <div class="mb-6 bg-gray-50 rounded-lg p-4 border border-gray-200 flex-shrink-0">
+                  <label class="block text-xs font-semibold text-gray-600 mb-2 uppercase">Mesa Seleccionada</label>
+                  <div id="mesaSeleccionada" class="text-2xl font-bold text-patacon-600">
+                    --
+                  </div>
+                </div>
+
+                <div id="carritoItems" class="space-y-2 mb-6 flex-1 overflow-y-auto custom-scrollbar pr-2 min-h-0">
+                  <!-- Items del carrito -->
+                </div>
+
+                <div class="border-t border-gray-200 pt-4 space-y-4 flex-shrink-0">
+                <div class="bg-patacon-50 rounded-lg p-4 border border-patacon-200">
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600">Total</span>
+                    <span id="totalPedido" class="text-2xl font-bold text-patacon-600">$0</span>
+                  </div>
+                </div>
+
+                <textarea
+                  id="observaciones"
+                  placeholder="Observaciones especiales..."
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-patacon-500 focus:border-patacon-500 transition-all resize-none text-sm text-gray-700 placeholder-gray-400"
+                  rows="2"
+                ></textarea>
+
+                <button
+                  id="enviarPedidoBtn"
+                  class="w-full bg-patacon-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-patacon-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled
+                >
+                  Enviar Pedido
+                </button>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal de Notificaciones -->
+    <div id="notificationsModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-xl shadow-xl max-w-md w-full transform transition-all">
+        <div class="bg-patacon-600 p-5 rounded-t-xl">
+          <div class="flex justify-between items-center">
+            <h3 class="text-lg font-bold text-white">Notificaciones</h3>
+            <div class="flex items-center gap-2">
+              <button id="limpiarNotificacionesBtn" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg transition-colors font-medium text-sm">
+                Limpiar todo
+              </button>
+              <button id="closeNotificationsBtn" class="text-white hover:bg-white/20 rounded-lg p-2 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="notificationsList" class="p-5 space-y-2 max-h-96 overflow-y-auto">
+          <!-- Notificaciones -->
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #f0fdf4;
+    border-radius: 10px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #16a34a, #15803d);
+    border-radius: 10px;
+  }
+  
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #15803d, #166534);
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideOut {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+
+  .animate-slideIn {
+    animation: slideIn 0.3s ease-out;
+  }
+
+  .animate-slideOut {
+    animation: slideOut 0.3s ease-in;
+  }
+</style>
+
+<script>
+  // Estado global
+  let mesaSeleccionada: number | null = null;
+  let carrito: Array<{producto_id: number, nombre: string, precio: number, cantidad: number}> = [];
+  let token = '';
+  let user: any = null;
+
+  // Función para formatear valores en pesos colombianos
+  function formatearPesos(valor: number): string {
+    return new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(valor);
+  }
+
+  // Función para mostrar alertas amigables
+  function mostrarAlerta(mensaje: string, tipo: 'success' | 'error' | 'warning' = 'error') {
+    const estilos = {
+      success: 'bg-green-50 border-green-200 text-green-800',
+      error: 'bg-red-50 border-red-200 text-red-800',
+      warning: 'bg-yellow-50 border-yellow-200 text-yellow-800'
+    };
+
+    const alerta = document.createElement('div');
+    alerta.className = `fixed top-24 right-4 z-50 ${estilos[tipo]} border-l-4 p-4 rounded-lg shadow-lg max-w-md animate-slideIn`;
+    alerta.innerHTML = `
+      <p class="font-medium text-sm">${mensaje}</p>
+    `;
+    
+    document.body.appendChild(alerta);
+    
+    setTimeout(() => {
+      alerta.classList.add('animate-slideOut');
+      setTimeout(() => alerta.remove(), 300);
+    }, 3000);
+  }
+
+  // Inicializar
+  document.addEventListener('DOMContentLoaded', () => {
+    token = localStorage.getItem('token') || '';
+    const userStr = localStorage.getItem('user');
+    
+    if (!token || !userStr) {
+      window.location.href = '/login';
+      return;
+    }
+
+    user = JSON.parse(userStr);
+    document.getElementById('userName')!.textContent = user.nombre;
+
+    cargarMesas();
+    cargarCategorias();
+    cargarProductos();
+    cargarNotificaciones();
+    cargarPedidosActivos();
+    
+    // Poll notificaciones cada 10 segundos
+    setInterval(cargarNotificaciones, 10000);
+    // Poll pedidos activos cada 15 segundos
+    setInterval(cargarPedidosActivos, 15000);
+
+    // Event listeners
+    document.getElementById('logoutBtn')!.addEventListener('click', logout);
+    document.getElementById('notificationsBtn')!.addEventListener('click', () => {
+      document.getElementById('notificationsModal')!.classList.remove('hidden');
+    });
+    document.getElementById('closeNotificationsBtn')!.addEventListener('click', () => {
+      document.getElementById('notificationsModal')!.classList.add('hidden');
+    });
+    document.getElementById('limpiarNotificacionesBtn')!.addEventListener('click', limpiarNotificaciones);
+    document.getElementById('enviarPedidoBtn')!.addEventListener('click', enviarPedido);
+    document.getElementById('categoriaFilter')!.addEventListener('change', (e) => {
+      const categoria = (e.target as HTMLSelectElement).value;
+      cargarProductos(categoria);
+    });
+  });
+
+  async function cargarMesas() {
+    try {
+      const response = await fetch('/api/mesas');
+      const mesas = await response.json();
+      
+      const grid = document.getElementById('mesasGrid')!;
+      grid.innerHTML = mesas.map((mesa: any) => `
+        <button
+          onclick="seleccionarMesa(${mesa.id}, ${mesa.numero})"
+          class="relative p-4 rounded-lg border-2 transition-all ${
+            mesa.estado === 'disponible' 
+              ? 'bg-patacon-50 hover:bg-patacon-100 border-patacon-300 hover:border-patacon-500' 
+              : 'bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed'
+          } ${mesa.estado !== 'disponible' ? 'pointer-events-none' : ''}"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-lg text-gray-900">Mesa ${mesa.numero}</span>
+            <span class="w-3 h-3 rounded-full ${mesa.estado === 'disponible' ? 'bg-green-500' : 'bg-gray-400'}"></span>
+          </div>
+          <div class="text-xs text-gray-600">${mesa.ubicacion}</div>
+          <div class="text-xs text-gray-500 mt-1">Capacidad: ${mesa.capacidad}</div>
+        </button>
+      `).join('');
+    } catch (error) {
+      console.error('Error cargando mesas:', error);
+    }
+  }
+
+  async function cargarCategorias() {
+    try {
+      const response = await fetch('/api/categorias');
+      const categorias = await response.json();
+      
+      const select = document.getElementById('categoriaFilter') as HTMLSelectElement;
+      
+      categorias.forEach((cat: any) => {
+        const option = document.createElement('option');
+        option.value = cat.id;
+        option.textContent = cat.nombre;
+        select.appendChild(option);
+      });
+    } catch (error) {
+      console.error('Error cargando categorías:', error);
+    }
+  }
+
+  async function cargarProductos(categoria = '') {
+    try {
+      const url = categoria ? `/api/productos?categoria=${categoria}` : '/api/productos';
+      const response = await fetch(url);
+      const productos = await response.json();
+      
+      const grid = document.getElementById('productosGrid')!;
+      grid.innerHTML = productos.map((prod: any) => `
+        <div class="bg-white border border-gray-200 rounded-lg p-4 hover:border-patacon-400 hover:shadow-md transition-all">
+          <div class="mb-3">
+            <h3 class="font-bold text-gray-900 mb-1">${prod.nombre}</h3>
+            <p class="text-sm text-gray-500 line-clamp-2">${prod.descripcion || 'Producto disponible'}</p>
+          </div>
+          <div class="flex justify-between items-center pt-3 border-t border-gray-100">
+            <span class="text-lg font-bold text-patacon-600">${formatearPesos(prod.precio)}</span>
+            <button
+              onclick="agregarAlCarrito(${prod.id}, '${prod.nombre.replace(/'/g, "\\'")}', ${prod.precio})"
+              class="bg-patacon-600 hover:bg-patacon-700 text-white font-medium px-4 py-2 rounded-lg transition-colors text-sm"
+            >
+              Agregar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    } catch (error) {
+      console.error('Error cargando productos:', error);
+    }
+  }
+
+  (window as any).seleccionarMesa = (id: number, numero: number) => {
+    mesaSeleccionada = id;
+    document.getElementById('mesaSeleccionada')!.textContent = `#${numero}`;
+    const btn = document.getElementById('enviarPedidoBtn')!;
+    btn.removeAttribute('disabled');
+    btn.classList.add('animate-pulse');
+    setTimeout(() => btn.classList.remove('animate-pulse'), 1000);
+  };
+
+  (window as any).agregarAlCarrito = (producto_id: number, nombre: string, precio: number) => {
+    // VALIDACIÓN: Verificar que hay una mesa seleccionada antes de agregar productos
+    if (!mesaSeleccionada) {
+      mostrarAlerta('Selecciona una mesa antes de agregar productos', 'warning');
+      return;
+    }
+
+    const existente = carrito.find(item => item.producto_id === producto_id);
+    
+    if (existente) {
+      existente.cantidad++;
+      mostrarAlerta(`Cantidad actualizada: ${nombre} (${existente.cantidad})`, 'success');
+    } else {
+      carrito.push({ producto_id, nombre, precio, cantidad: 1 });
+      mostrarAlerta(`✅ ${nombre} agregado al carrito`, 'success');
+    }
+    
+    actualizarCarrito();
+  };
+
+  function actualizarCarrito() {
+    const container = document.getElementById('carritoItems')!;
+    const total = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+    
+    if (carrito.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-8">
+          <svg class="w-16 h-16 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+          </svg>
+          <p class="text-gray-500 font-medium">Carrito vacío</p>
+          <p class="text-xs text-gray-400">Agrega productos del menú</p>
+        </div>
+      `;
+    } else {
+      container.innerHTML = carrito.map((item, index) => `
+        <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg">
+          <div class="flex justify-between items-start mb-2">
+            <div class="flex-1">
+              <p class="font-semibold text-gray-900 text-sm">${item.nombre}</p>
+              <p class="text-xs text-gray-600">${formatearPesos(item.precio)} × ${item.cantidad} = <span class="text-patacon-600 font-semibold">${formatearPesos(item.precio * item.cantidad)}</span></p>
+            </div>
+            <button onclick="eliminarItem(${index})" class="text-red-500 hover:text-red-700 transition-colors ml-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 bg-white rounded-lg p-1.5 border border-gray-200">
+            <button onclick="cambiarCantidad(${index}, -1)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold w-7 h-7 rounded transition-colors flex items-center justify-center">−</button>
+            <span class="flex-1 text-center font-semibold text-sm text-gray-900">${item.cantidad}</span>
+            <button onclick="cambiarCantidad(${index}, 1)" class="bg-patacon-600 hover:bg-patacon-700 text-white font-bold w-7 h-7 rounded transition-colors flex items-center justify-center">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    document.getElementById('totalPedido')!.textContent = formatearPesos(total);
+  }
+
+  (window as any).cambiarCantidad = (index: number, delta: number) => {
+    carrito[index].cantidad += delta;
+    if (carrito[index].cantidad <= 0) {
+      carrito.splice(index, 1);
+    }
+    actualizarCarrito();
+  };
+
+  (window as any).eliminarItem = (index: number) => {
+    carrito.splice(index, 1);
+    actualizarCarrito();
+  };
+
+  async function enviarPedido() {
+    // VALIDACIÓN: Verificar que hay una mesa seleccionada
+    if (!mesaSeleccionada) {
+      mostrarAlerta('Debes seleccionar una mesa primero', 'warning');
+      return;
+    }
+
+    // VALIDACIÓN: Verificar que hay productos en el carrito
+    if (carrito.length === 0) {
+      mostrarAlerta('Agrega al menos un producto al carrito', 'warning');
+      return;
+    }
+
+    const observaciones = (document.getElementById('observaciones') as HTMLTextAreaElement).value;
+
+    try {
+      const response = await fetch('/api/pedidos', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          mesa_id: mesaSeleccionada,
+          items: carrito,
+          observaciones
+        })
+      });
+
+      if (!response.ok) throw new Error('Error al enviar pedido');
+
+      mostrarAlerta('Pedido enviado exitosamente a cocina', 'success');
+      
+      // Limpiar
+      carrito = [];
+      mesaSeleccionada = null;
+      document.getElementById('mesaSeleccionada')!.textContent = '--';
+      (document.getElementById('observaciones') as HTMLTextAreaElement).value = '';
+      document.getElementById('enviarPedidoBtn')!.setAttribute('disabled', 'true');
+      actualizarCarrito();
+      cargarMesas();
+      cargarPedidosActivos();
+
+    } catch (error) {
+      mostrarAlerta('Error al enviar pedido. Intenta nuevamente', 'error');
+      console.error(error);
+    }
+  }
+
+  async function cargarPedidosActivos() {
+    try {
+      const response = await fetch('/api/pedidos-activos', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const pedidos = await response.json();
+
+      const container = document.getElementById('pedidosActivos')!;
+      
+      if (pedidos.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-8">
+            <svg class="w-16 h-16 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <p class="text-gray-500 font-medium">No hay pedidos activos</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pedidos.map((pedido: any) => {
+        const estadoInfo: Record<string, {color: string, text: string}> = {
+          'pendiente': {color: 'bg-yellow-50 text-yellow-700 border-yellow-200', text: 'Pendiente'},
+          'en_preparacion': {color: 'bg-blue-50 text-blue-700 border-blue-200', text: 'En preparación'},
+          'listo': {color: 'bg-green-50 text-green-700 border-green-200', text: 'Listo'}
+        };
+
+        const estado = estadoInfo[pedido.estado] || {color: 'bg-gray-50 text-gray-700 border-gray-200', text: pedido.estado};
+
+        return `
+          <div class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-all">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <h3 class="text-lg font-bold text-gray-900">Mesa #${pedido.mesa_numero}</h3>
+                <p class="text-xs text-gray-500">${new Date(pedido.created_at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+              </div>
+              <span class="px-2 py-1 rounded-md text-xs font-medium border ${estado.color}">
+                ${estado.text}
+              </span>
+            </div>
+
+            <div class="space-y-1 mb-3 max-h-32 overflow-y-auto">
+              ${pedido.items.map((item: any) => `
+                <div class="flex justify-between text-sm bg-gray-50 p-2 rounded">
+                  <span class="text-gray-700">${item.cantidad}x ${item.producto_nombre}</span>
+                  <span class="font-semibold text-gray-900">${formatearPesos(parseFloat(item.subtotal))}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-between items-center pt-3 border-t border-gray-100">
+              <span class="text-base font-bold text-gray-900">Total: ${formatearPesos(parseFloat(pedido.total))}</span>
+              ${pedido.estado === 'listo' ? `
+                <button 
+                  onclick="finalizarPedido('${pedido.id}')"
+                  class="bg-patacon-600 hover:bg-patacon-700 text-white font-medium px-4 py-2 rounded-lg transition-colors text-sm"
+                >
+                  Finalizar
+                </button>
+              ` : '<span class="text-xs text-gray-500">En preparación...</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    } catch (error) {
+      console.error('Error cargando pedidos activos:', error);
+    }
+  }
+
+  (window as any).finalizarPedido = async (pedido_id: string) => {
+    const metodos = ['efectivo', 'tarjeta_debito', 'tarjeta_credito', 'transferencia'];
+    const metodoSeleccionado = prompt(
+      '💳 Método de pago:\n\n1. Efectivo\n2. Tarjeta de débito\n3. Tarjeta de crédito\n4. Transferencia\n\nIngresa el número (1-4):'
+    );
+
+    if (!metodoSeleccionado || parseInt(metodoSeleccionado) < 1 || parseInt(metodoSeleccionado) > 4) {
+      alert('Método de pago inválido');
+      return;
+    }
+
+    const metodo_pago = metodos[parseInt(metodoSeleccionado) - 1];
+
+    if (!confirm(`¿Confirmar pago con ${metodo_pago.replace('_', ' ')}?`)) {
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/finalizar-pedido', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ pedido_id, metodo_pago })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.error || 'Error al finalizar');
+
+      alert(`Pedido finalizado\n\nFactura: ${data.numero_factura}\nTotal: $${data.total.toFixed(2)}\n\nMesa liberada exitosamente`);
+      
+      cargarPedidosActivos();
+      cargarMesas();
+
+    } catch (error) {
+      alert('Error al finalizar pedido: ' + (error instanceof Error ? error.message : 'Error desconocido'));
+      console.error(error);
+    }
+  };
+
+  async function cargarNotificaciones() {
+    try {
+      const response = await fetch('/api/notificaciones', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const notificaciones = await response.json();
+      
+      const noLeidas = notificaciones.filter((n: any) => !n.leida);
+      const badge = document.getElementById('notificationBadge')!;
+      
+      if (noLeidas.length > 0) {
+        badge.textContent = noLeidas.length.toString();
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const lista = document.getElementById('notificationsList')!;
+      
+      if (notificaciones.length === 0) {
+        lista.innerHTML = '<p class="text-gray-500 text-center py-4">No hay notificaciones</p>';
+      } else {
+        lista.innerHTML = '';
+        
+        notificaciones.forEach((n: any) => {
+          const div = document.createElement('div');
+          div.className = `p-3 rounded-lg ${n.leida ? 'bg-gray-50' : 'bg-patacon-50 border border-patacon-300'} group hover:shadow-md transition-all`;
+          
+          const contenido = document.createElement('div');
+          contenido.className = 'flex justify-between items-start gap-2';
+          
+          const info = document.createElement('div');
+          info.className = 'flex-1';
+          info.innerHTML = `
+            <p class="text-sm font-semibold text-gray-900">${n.mensaje}</p>
+            <p class="text-xs text-gray-500">${new Date(n.created_at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+          `;
+          
+          const btnEliminar = document.createElement('button');
+          btnEliminar.className = 'opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-red-500 p-1';
+          btnEliminar.title = 'Eliminar notificación';
+          btnEliminar.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>';
+          btnEliminar.addEventListener('click', () => eliminarNotificacion(n.id));
+          
+          contenido.appendChild(info);
+          contenido.appendChild(btnEliminar);
+          div.appendChild(contenido);
+          lista.appendChild(div);
+        });
+      }
+    } catch (error) {
+      console.error('Error cargando notificaciones:', error);
+    }
+  }
+
+  // Función para eliminar una notificación individual
+  async function eliminarNotificacion(id: number) {
+    try {
+      const response = await fetch(`/api/notificaciones/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (!response.ok) throw new Error('Error al eliminar notificación');
+
+      mostrarAlerta('Notificación eliminada', 'success');
+      cargarNotificaciones();
+    } catch (error) {
+      console.error('Error eliminando notificación:', error);
+      mostrarAlerta('Error al eliminar notificación', 'error');
+    }
+  }
+
+  // Función para limpiar todas las notificaciones leídas
+  async function limpiarNotificaciones() {
+    if (!confirm('¿Deseas limpiar todas las notificaciones leídas?')) return;
+
+    try {
+      const response = await fetch('/api/notificaciones/limpiar', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (!response.ok) throw new Error('Error al limpiar notificaciones');
+
+      const data = await response.json();
+      mostrarAlerta(`✅ ${data.eliminadas || 0} notificaciones eliminadas`, 'success');
+      cargarNotificaciones();
+    } catch (error) {
+      console.error('Error limpiando notificaciones:', error);
+      mostrarAlerta('Error al limpiar notificaciones', 'error');
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  }
+</script>
